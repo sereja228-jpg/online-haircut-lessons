@@ -6,6 +6,9 @@ import Profile from "./pages/Profile/Profile";
 import LearningPage from "./pages/LearningPage/LearningPage";
 import "./styles/App.css";
 import "./styles/components.css";
+import Login from "./pages/Login/Login";
+<Route path="/login" element={<Login />} />
+
 
 function App() {
   const [theme, setTheme] = useState("light");

@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  login        String   @unique
+  passwordHash String
+  role         String   @default("student")
+
+  // связи с другими таблицами
+  courses      UserCourseAccess[]
+  purchases    Purchase[]
+  progress     Progress[]
+  certificates Certificate[]
+  homework     Homework[]
+}
+
+model Course {
+  id           Int          @id @default(autoincrement())
+  title        String
+  lessons      Lesson[]
+  access       UserCourseAccess[]
+  purchases    Purchase[]
+  certificates Certificate[]
+  homework     Homework[]     // ← добавили обратную связь
+}
+
+model Lesson {
+  id       Int      @id @default(autoincrement())
+  title    String
+  order    Int
+  course   Course   @relation(fields: [courseId], references: [id])
+  courseId Int
+  progress Progress[]
+  homework Homework[]
+}
+
+model Progress {
+  id       Int    @id @default(autoincrement())
+  status   String
+  user     User   @relation(fields: [userId], references: [id])
+  userId   Int
+  lesson   Lesson @relation(fields: [lessonId], references: [id])
+  lessonId Int
+
+  @@unique([userId, lessonId])
+}
+
+model Purchase {
+  id       Int    @id @default(autoincrement())
+  status   String
+  user     User   @relation(fields: [userId], references: [id])
+  userId   Int
+  course   Course @relation(fields: [courseId], references: [id])
+  courseId Int
+}
+
+model UserCourseAccess {
+  id       Int    @id @default(autoincrement())
+  source   String
+  user     User   @relation(fields: [userId], references: [id])
+  userId   Int
+  course   Course @relation(fields: [courseId], references: [id])
+  courseId Int
+
+  @@unique([userId, courseId])
+}
+
+model Certificate {
+  id       Int    @id @default(autoincrement())
+  number   String
+  user     User   @relation(fields: [userId], references: [id])
+  userId   Int
+  course   Course @relation(fields: [courseId], references: [id])
+  courseId Int
+}
+
+model Homework {
+  id        Int      @id @default(autoincrement())
+  url       String
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int
+  course    Course   @relation(fields: [courseId], references: [id])
+  courseId  Int
+  lesson    Lesson   @relation(fields: [lessonId], references: [id])
+  lessonId  Int
+  createdAt DateTime @default(now())
+}
