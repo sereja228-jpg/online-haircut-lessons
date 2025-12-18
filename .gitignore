@@ -27,3 +27,15 @@ yarn-error.log*
 
 # OS
 Thumbs.db
+
+# Node.js
+ node_modules/ 
+
+ # Секреты
+  .env 
+
+# SQLite база
+   dev.db 
+   
+# Загруженные файлы 
+uploads/
